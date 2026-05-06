@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVM Validator DAO System - Complete Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            font-size: 1.8em;
+        }
+        
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        h4 {
+            color: #555;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .success {
+            background: #d4edda;
+            padding: 15px;
+            border-left: 4px solid #28a745;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .danger {
+            background: #f8d7da;
+            padding: 15px;
+            border-left: 4px solid #dc3545;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .flow-diagram {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        
+        .keyword {
+            color: #c678dd;
+        }
+        
+        .string {
+            color: #98c379;
+        }
+        
+        .function {
+            color: #61afef;
+        }
+        
+        .number {
+            color: #d19a66;
+        }
+        
+        .contract-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .contract-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .contract-card h4 {
+            color: white;
+            margin-top: 0;
+        }
+        
+        .contract-card p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+        
+        .flow-step {
+            display: flex;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-content h4 {
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+        
+        .step-content p {
+            margin-bottom: 0;
+        }
+        
+        .security-note {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline-item {
+            margin-bottom: 30px;
+            padding-left: 50px;
+            position: relative;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+        
+        .timeline-item:after {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 20px;
+            width: 4px;
+            height: 30px;
+            background: #ddd;
+        }
+        
+        .timeline-item:last-child:after {
+            display: none;
+        }
+        
+        .page-break {
+            page-break-after: always;
+            margin: 50px 0;
+            border-top: 2px dashed #ccc;
+            padding-top: 50px;
+        }
+        
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: 40px;
+            border-radius: 8px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            .page-break {
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 EVM Validator DAO System</h1>
+            <p>Complete Guide to Validator Registration, Staking, and Governance</p>
+        </header>
+
+        <!-- TABLE OF CONTENTS -->
+        <h2>📑 Table of Contents</h2>
+        <ol>
+            <li>System Overview</li>
+            <li>Architecture & Components</li>
+            <li>Smart Contracts Explained</li>
+            <li>Validator Operations</li>
+            <li>Delegator Operations</li>
+            <li>DAO Governance</li>
+            <li>Security & Safety Mechanisms</li>
+            <li>Deployment & Configuration</li>
+            <li>Troubleshooting Guide</li>
+        </ol>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 1: SYSTEM OVERVIEW -->
+        <h2>1. System Overview</h2>
+        
+        <h3>What is the Validator DAO?</h3>
+        <p>The Validator DAO is a decentralized system that allows users to become validators on an Ethereum-based network by staking ETH. Validators earn rewards for maintaining the network, while delegators can stake ETH with validators to earn a share of the rewards. The system includes governance mechanisms through which token holders can vote on parameter changes and validator management.</p>
+
+        <h3>Key Participants</h3>
+        <div class="contract-summary">
+            <div class="contract-card">
+                <h4>👤 Validators</h4>
+                <p>Network operators who register with a public key, accept ETH from delegators, and earn rewards. They can update their commission rates and appeal slashing decisions.</p>
+            </div>
+            <div class="contract-card">
+                <h4>💰 Delegators</h4>
+                <p>Users who stake ETH with validators to earn rewards proportional to their stake. They receive StakeTokens as receipts and can participate in governance.</p>
+            </div>
+            <div class="contract-card">
+                <h4>🏛️ DAO Members</h4>
+                <p>Token holders who vote on system parameters, validator removal, emergency pauses, and slashing appeals. Voting power is proportional to staked balance.</p>
+            </div>
+        </div>
+
+        <h3>System Characteristics</h3>
+        <ul>
+            <li><strong>Minimum Stake:</strong> 1 ETH (configurable for testnet)</li>
+            <li><strong>Unstake Cooldown:</strong> 2 days before withdrawal</li>
+            <li><strong>Validator Exit Period:</strong> 7 days unbonding period</li>
+            <li><strong>Commission Rates:</strong> 0-50% (3-day delay for updates)</li>
+            <li><strong>Slashing Rate:</strong> 5% of validator's stake</li>
+            <li><strong>Voting Period:</strong> 3 days for DAO proposals</li>
+        </ul>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 2: ARCHITECTURE & COMPONENTS -->
+        <h2>2. Architecture & Components</h2>
+
+        <h3>System Architecture Diagram</h3>
+        <div class="flow-diagram">
+┌─────────────────────────────────────────────────────────┐
+│                    EVM Validator DAO                     │
+├─────────────────────────────────────────────────────────┤
+│                                                           │
+│  ┌──────────────────┐      ┌──────────────────┐         │
+│  │  StakingManager  │◄────►│ ValidatorRegistry│         │
+│  │  (Core Staking)  │      │  (Validator Info)│         │
+│  └────────┬─────────┘      └──────────────────┘         │
+│           │                                              │
+│  ┌────────▼─────────┐      ┌──────────────────┐         │
+│  │   StakeToken     │      │ RewardDistributor│         │
+│  │ (1:1 Receipt)    │      │  (Epoch Rewards) │         │
+│  └──────────────────┘      └──────────────────┘         │
+│                                                           │
+│  ┌──────────────────┐      ┌──────────────────┐         │
+│  │  GovernanceDAO   │      │ ValidatorPerform │         │
+│  │  (Voting/Params) │      │  (Uptime/Score)  │         │
+│  └──────────────────┘      └──────────────────┘         │
+│                                                           │
+│  ┌──────────────────┐      ┌──────────────────┐         │
+│  │ SlashingAppeal   │      │ CommissionSplit  │         │
+│  │  (Dispute Res.)  │      │  (Reward Split)  │         │
+│  └──────────────────┘      └──────────────────┘         │
+│                                                           │
+│  ┌──────────────────┐                                   │
+│  │ ValidatorUpgrade │                                   │
+│  │ (Secure Updates) │                                   │
+│  └──────────────────┘                                   │
+│                                                           │
+└─────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>Core Smart Contracts</h3>
+        <table>
+            <tr>
+                <th>Contract</th>
+                <th>Purpose</th>
+                <th>Key Functions</th>
+            </tr>
+            <tr>
+                <td><strong>StakeToken</strong></td>
+                <td>Receipt token for staking (1:1 ratio)</td>
+                <td>mint(), burn()</td>
+            </tr>
+            <tr>
+                <td><strong>ValidatorRegistry</strong></td>
+                <td>Tracks all registered validators</td>
+                <td>register(), initiateExit(), finalizeExit(), updateCommission(), updatePubKey()</td>
+            </tr>
+            <tr>
+                <td><strong>StakingManager</strong></td>
+                <td>Manages staking and slashing</td>
+                <td>stake(), unstake(), withdraw(), slash()</td>
+            </tr>
+            <tr>
+                <td><strong>RewardDistributor</strong></td>
+                <td>Distributes epoch rewards</td>
+                <td>advanceEpoch(), claim()</td>
+            </tr>
+            <tr>
+                <td><strong>GovernanceDAO</strong></td>
+                <td>Voting on parameters & actions</td>
+                <td>createProposal(), vote(), executeProposal()</td>
+            </tr>
+            <tr>
+                <td><strong>ValidatorPerformance</strong></td>
+                <td>Tracks uptime & reputation</td>
+                <td>updateMetrics(), calculateReputation()</td>
+            </tr>
+            <tr>
+                <td><strong>SlashingAppeal</strong></td>
+                <td>Dispute resolution system</td>
+                <td>submitAppeal(), approveAppeal(), rejectAppeal()</td>
+            </tr>
+            <tr>
+                <td><strong>CommissionSplitter</strong></td>
+                <td>Splits rewards by commission</td>
+                <td>splitRewards(), withdrawValidatorShare()</td>
+            </tr>
+            <tr>
+                <td><strong>ValidatorUpgrade</strong></td>
+                <td>Secure settings updates</td>
+                <td>requestCommissionUpdate(), executeCommissionUpdate()</td>
+            </tr>
+        </table>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 3: SMART CONTRACTS EXPLAINED -->
+        <h2>3. Smart Contracts Explained</h2>
+
+        <h3>StakeToken (ERC-20)</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> ERC-20 token that represents staked ETH in a 1:1 ratio.</p>
+            <p><strong>Key Features:</strong></p>
+            <ul>
+                <li>Minted when ETH is staked</li>
+                <li>Burned when ETH is unstaked</li>
+                <li>Used for voting power in DAO</li>
+                <li>Transferable between addresses</li>
+            </ul>
+            <p><strong>Example Flow:</strong> User stakes 10 ETH → Receives 10 StakeTokens → Can use for voting or transfer</p>
+        </div>
+
+        <h3>ValidatorRegistry</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Central record of all validator registrations and metadata.</p>
+            <h4>Validator Struct</h4>
+            <div class="code-block">
+<span class="keyword">struct</span> <span class="function">Validator</span> {
+    <span class="keyword">address</span> operator;      <span class="string">// Validator address</span>
+    <span class="keyword">bytes</span> pubkey;           <span class="string">// Beacon chain public key</span>
+    <span class="keyword">uint16</span> commissionBps;  <span class="string">// Commission rate in basis points</span>
+    <span class="keyword">bool</span> active;           <span class="string">// Is validator active?</span>
+    <span class="keyword">uint256</span> exitTime;       <span class="string">// Time when exit is final</span>
+}
+            </div>
+            <p><strong>Key Functions:</strong></p>
+            <ul>
+                <li><code>register(bytes pubkey, uint16 commission)</code> - Register as validator</li>
+                <li><code>initiateExit()</code> - Start 7-day unbonding period</li>
+                <li><code>finalizeExit()</code> - Complete exit after 7 days</li>
+                <li><code>updateCommission(uint16 newCommission)</code> - Update commission rate</li>
+                <li><code>updatePubKey(bytes newPubKey)</code> - Update public key</li>
+                <li><code>isActive(address validator)</code> - Check if validator is active</li>
+            </ul>
+        </div>
+
+        <h3>StakingManager</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Manages all staking, unstaking, and slashing operations.</p>
+            <p><strong>Key State Variables:</strong></p>
+            <ul>
+                <li><code>totalStaked</code> - Total ETH currently staked</li>
+                <li><code>stakedBalance[validator]</code> - ETH staked with each validator</li>
+                <li><code>pendingWithdraw[staker]</code> - ETH waiting for withdrawal</li>
+                <li><code>unstakeTime[staker]</code> - When cooldown expires</li>
+            </ul>
+            <p><strong>Staking Flow:</strong></p>
+            <ol>
+                <li>User calls <code>stake(validator)</code> with ETH</li>
+                <li>StakingManager checks validator is active and stake ≥ MIN_STAKE</li>
+                <li>Updates <code>stakedBalance[validator]</code> and <code>totalStaked</code></li>
+                <li>Mints StakeToken to user</li>
+                <li>Emits Staked event</li>
+            </ol>
+            <p><strong>Unstaking Flow:</strong></p>
+            <ol>
+                <li>User calls <code>unstake(amount)</code></li>
+                <li>Burns StakeToken from user</li>
+                <li>Adds to <code>pendingWithdraw[user]</code></li>
+                <li>Sets <code>unstakeTime[user]</code> to current block time + 2 days</li>
+                <li>User can call <code>withdraw()</code> after 2 days</li>
+            </ol>
+        </div>
+
+        <h3>RewardDistributor</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Distributes rewards on an epoch basis (daily by default).</p>
+            <p><strong>How It Works:</strong></p>
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Epoch Advancement</h4>
+                    <p>Owner calls <code>advanceEpoch()</code> with ETH to distribute. Contract records total staked at that epoch.</p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Reward Tracking</h4>
+                    <p>System tracks <code>epochRewards[epoch]</code> and <code>epochTotalStaked[epoch]</code></p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Reward Claiming</h4>
+                    <p>User calls <code>claim(validator)</code>. Contract calculates rewards for each epoch since last claim using formula: <code>epochReward * userStake / totalStaked</code></p>
+                </div>
+            </div>
+            <div class="highlight">
+                <strong>⚠️ FIXED ISSUE:</strong> The original code incorrectly used the validator's stake instead of the user's stake in the claim calculation. This has been corrected.
+            </div>
+        </div>
+
+        <h3>GovernanceDAO</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Enables token holders to vote on system parameters and actions.</p>
+            <p><strong>Proposal Types:</strong></p>
+            <ul>
+                <li><strong>Parameter Changes:</strong> Modify system constants (slashing rate, cooldown, minimum stake)</li>
+                <li><strong>Validator Removal:</strong> Vote to remove poorly performing validators</li>
+                <li><strong>Emergency Pause:</strong> Pause staking in case of emergency</li>
+                <li><strong>Treasury Actions:</strong> Approve spending from treasury</li>
+            </ul>
+            <p><strong>Voting Mechanism:</strong></p>
+            <ul>
+                <li>Voting power = StakeToken balance at proposal creation</li>
+                <li>Voting period = 3 days (configurable)</li>
+                <li>Quorum = 25% of total staked (configurable)</li>
+                <li>Majority = 50% + 1 of votes cast</li>
+                <li>If approved, proposal executes automatically after voting period</li>
+            </ul>
+        </div>
+
+        <h3>ValidatorPerformance</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Tracks validator uptime, attestations, and calculates reputation scores.</p>
+            <p><strong>Metrics Tracked:</strong></p>
+            <ul>
+                <li><strong>Total Attestations:</strong> How many times validator attested to blocks</li>
+                <li><strong>Missed Attestations:</strong> How many times validator failed to attest</li>
+                <li><strong>Slash Count:</strong> Number of times slashed</li>
+                <li><strong>Good Status:</strong> Pass/fail based on 95% uptime threshold</li>
+            </ul>
+            <p><strong>Reputation Score (0-100):</strong></p>
+            <p>Score = (Uptime % - 50) × 2</p>
+            <ul>
+                <li>95% uptime = 90 points (excellent)</li>
+                <li>75% uptime = 50 points (minimum acceptable)</li>
+                <li>50% uptime = 0 points (marked for removal)</li>
+            </ul>
+        </div>
+
+        <h3>SlashingAppeal</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Provides a dispute resolution mechanism for slashing.</p>
+            <p><strong>Appeal Process:</strong></p>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="step-content">
+                        <h4>1. Submit Appeal</h4>
+                        <p>Validator posts 1 ETH bond + appeal reason and gets unique appeal ID</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="step-content">
+                        <h4>2. Appeal Court Reviews</h4>
+                        <p>Multi-sig or trusted entity reviews the appeal</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="step-content">
+                        <h4>3. Decision</h4>
+                        <p>Appeal court approves (partial or full refund) or rejects</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="step-content">
+                        <h4>4. Bond Return</h4>
+                        <p>Bond returned to validator. If approved, slashed amount is also restored.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3>CommissionSplitter</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Automatically splits rewards between validator and delegators.</p>
+            <p><strong>How Commission Works:</strong></p>
+            <ul>
+                <li>Validator sets commission rate (0-50%) at registration</li>
+                <li>When rewards are distributed, system calculates:</li>
+                <ul>
+                    <li>Validator Share = Total Rewards × Commission %</li>
+                    <li>Delegator Share = Total Rewards × (100% - Commission %)</li>
+                </ul>
+                <li>Delegator rewards are distributed proportionally to stake</li>
+                <li>Validator can claim their share anytime</li>
+            </ul>
+        </div>
+
+        <h3>ValidatorUpgrade</h3>
+        <div class="section">
+            <p><strong>Purpose:</strong> Provides secure, time-locked updates to validator settings.</p>
+            <p><strong>Commission Update Process:</strong></p>
+            <ol>
+                <li>Validator calls <code>requestCommissionUpdate(newCommission)</code></li>
+                <li>Update scheduled for 3 days in future</li>
+                <li>After 3 days, validator calls <code>executeCommissionUpdate()</code></li>
+                <li>Commission is updated in ValidatorRegistry</li>
+            </ol>
+            <p><strong>Public Key Update Process:</strong></p>
+            <ol>
+                <li>Validator calls <code>requestPubKeyUpdate(newPubKey)</code></li>
+                <li>Validator calls <code>executePubKeyUpdate()</code> immediately</li>
+                <li>Public key is updated in ValidatorRegistry</li>
+            </ol>
+            <div class="security-note">
+                <strong>🔒 Security Note:</strong> Commission changes have a 3-day delay to allow delegators to unstake if they disagree with the new rate. Public key updates execute immediately but are tracked for audit purposes.
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 4: VALIDATOR OPERATIONS -->
+        <h2>4. Validator Operations</h2>
+
+        <h3>Becoming a Validator</h3>
+        <div class="section">
+            <p><strong>Prerequisites:</strong></p>
+            <ul>
+                <li>Valid Ethereum address</li>
+                <li>Beacon chain public key (32 bytes)</li>
+                <li>Commission rate (0-50% in basis points)</li>
+                <li>Validator Registry contract deployed</li>
+            </ul>
+            <p><strong>Step-by-Step Registration:</strong></p>
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Generate Public Key</h4>
+                    <p>Generate a Beacon chain public key for your validator client</p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Call register()</h4>
+                    <p>Call <code>ValidatorRegistry.register(pubkey, commissionBps)</code></p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Verify Registration</h4>
+                    <p>Check that <code>validators[yourAddress].active == true</code></p>
+                </div>
+            </div>
+            <div class="code-block">
+<span class="keyword">// Example: Register validator with 10% commission</span>
+<span class="keyword">bytes</span> memory pubkey = <span class="string">hex"..."</span>; <span class="string">// 32-byte Beacon public key</span>
+<span class="keyword">uint16</span> commissionBps = 1000; <span class="string">// 10% = 1000 basis points</span>
+ValidatorRegistry(registry).register(pubkey, commissionBps);
+            </div>
+        </div>
+
+        <h3>Accepting Delegations</h3>
+        <div class="section">
+            <p><strong>How Delegations Work:</strong></p>
+            <ul>
+                <li>Users stake ETH directly with your validator address</li>
+                <li>Your validator address is tracked in StakingManager as <code>stakedBalance[validator]</code></li>
+                <li>All ETH from all delegators is pooled under your validator</li>
+                <li>You earn commission on all delegated funds</li>
+            </ul>
+            <p><strong>Minimum Delegated Stake:</strong> 1 ETH per user</p>
+            <p><strong>No action required from validator:</strong> Delegations happen automatically when users call <code>StakingManager.stake(yourAddress)</code></p>
+        </div>
+
+        <h3>Earning Rewards</h3>
+        <div class="section">
+            <p><strong>Reward Distribution Timeline:</strong></p>
+            <ol>
+                <li>Each epoch (e.g., daily), owner calls <code>RewardDistributor.advanceEpoch()</code> with ETH</li>
+                <li>Total ETH staked and reward pool are recorded</li>
+                <li>Your share = (Your Staked Amount / Total Staked) × Reward Pool</li>
+                <li>You claim rewards by calling <code>RewardDistributor.claim(yourAddress)</code></li>
+            </ol>
+            <p><strong>Commission Calculation:</strong></p>
+            <ul>
+                <li>Your Earnings = Total Validator Rewards × Commission %</li>
+                <li>Delegators receive: Total Validator Rewards × (100% - Commission %)</li>
+                <li>Delegator earnings are split proportionally to their stake</li>
+            </ul>
+            <div class="example">
+                <strong>Example:</strong>
+                <ul>
+                    <li>Your validator has 100 ETH staked (50 ETH from you, 50 ETH from delegators)</li>
+                    <li>Total network stake: 1000 ETH</li>
+                    <li>Reward pool: 10 ETH</li>
+                    <li>Your validator's share: 10 × (100/1000) = 1 ETH</li>
+                    <li>Your commission: 10% of 1 ETH = 0.1 ETH</li>
+                    <li>Delegators share: 90% of 1 ETH = 0.9 ETH (split proportionally)</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>Updating Commission Rate</h3>
+        <div class="section">
+            <p><strong>Process (3-day delay):</strong></p>
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Request Update</h4>
+                    <p>Call <code>ValidatorUpgrade.requestCommissionUpdate(newRate)</code></p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Waiting Period</h4>
+                    <p>Wait 3 days. Delegators can unstake if they disagree.</p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Execute</h4>
+                    <p>Call <code>ValidatorUpgrade.executeCommissionUpdate()</code> to finalize</p>
+                </div>
+            </div>
+            <div class="highlight">
+                <strong>Important:</strong> The 3-day delay gives delegators time to decide whether to stay. If they disagree with your new commission, they can unstake before it takes effect.
+            </div>
+        </div>
+
+        <h3>Exiting as a Validator</h3>
+        <div class="section">
+            <p><strong>Exit Timeline:</strong></p>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="step-content">
+                        <h4>Day 0: Initiate Exit</h4>
+                        <p>Call <code>ValidatorRegistry.initiateExit()</code></p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="step-content">
+                        <h4>Days 0-7: Unbonding Period</h4>
+                        <p>Validator is marked as "exiting". No new delegations accepted. Existing rewards still earned.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="step-content">
+                        <h4>Day 7+: Finalize Exit</h4>
+                        <p>Call <code>ValidatorRegistry.finalizeExit()</code> to complete exit</p>
+                    </div>
+                </div>
+            </div>
+            <p><strong>What Happens After Exit:</strong></p>
+            <ul>
+                <li><code>active</code> flag set to false</li>
+                <li>No new stakes accepted</li>
+                <li>Existing delegators can unstake immediately</li>
+                <li>You can still claim any remaining rewards</li>
+            </ul>
+        </div>
+
+        <h3>Handling Slashing</h3>
+        <div class="section">
+            <p><strong>What Triggers Slashing:</strong></p>
+            <ul>
+                <li>Double-signing (signing conflicting blocks)</li>
+                <li>Surround voting (violating slashing conditions)</li>
+                <li>Prolonged downtime (marked as bad by GovernanceDAO)</li>
+            </ul>
+            <p><strong>Slashing Impact:</strong></p>
+            <ul>
+                <li>5% of validator's total stake is slashed</li>
+                <li>Slashed amount goes to treasury</li>
+                <li>Delegators share the loss proportionally</li>
+                <li>Validator's reputation score decreases</li>
+            </ul>
+            <p><strong>Appealing Slashing:</strong></p>
+            <ol>
+                <li>Call <code>SlashingAppeal.submitAppeal(reason, slashAmount)</code> with 1 ETH bond</li>
+                <li>Provide detailed reason for appeal</li>
+                <li>Appeal court reviews your case</li>
+                <li>If approved: Get bond back + partial/full slashed amount refunded</li>
+                <li>If rejected: Lose bond (goes to treasury)</li>
+            </ol>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 5: DELEGATOR OPERATIONS -->
+        <h2>5. Delegator Operations</h2>
+
+        <h3>Staking with a Validator</h3>
+        <div class="section">
+            <p><strong>Prerequisites:</strong></p>
+            <ul>
+                <li>ETH (minimum 1 ETH)</li>
+                <li>Target validator is registered and active</li>
+                <li>StakingManager contract is deployed</li>
+            </ul>
+            <p><strong>Staking Process:</strong></p>
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Find Validator</h4>
+                    <p>Identify an active validator with acceptable commission rate</p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Call stake()</h4>
+                    <p>Call <code>StakingManager.stake(validatorAddress)</code> with ETH value</p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Receive StakeToken</h4>
+                    <p>You receive StakeTokens 1:1 with ETH (10 ETH = 10 StakeTokens)</p>
+                </div>
+            </div>
+            <div class="code-block">
+<span class="keyword">// Example: Stake 10 ETH with validator</span>
+StakingManager(stakingManager).stake{value: 10 ether}(validatorAddress);
+<span class="string">// User now has 10 StakeTokens</span>
+            </div>
+            <div class="success">
+                <strong>✓ Staking Benefits:</strong>
+                <ul>
+                    <li>Automatic reward accrual each epoch</li>
+                    <li>Can unstake anytime (2-day withdrawal window)</li>
+                    <li>Voting power on governance proposals</li>
+                    <li>Transferable StakeToken (can trade on DEX)</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>Earning Rewards</h3>
+        <div class="section">
+            <p><strong>How Rewards Work:</strong></p>
+            <ul>
+                <li>Each epoch, rewards are distributed proportionally</li>
+                <li>Your share = (Your Stake / Total Staked with Validator) × Validator's Reward Pool × (100% - Commission %)</li>
+                <li>Rewards accumulate across epochs</li>
+            </ul>
+            <p><strong>Claiming Rewards:</strong></p>
+            <ol>
+                <li>Call <code>RewardDistributor.claim(validatorAddress)</code></li>
+                <li>Contract calculates rewards from last claim to current epoch</li>
+                <li>Rewards are sent to your address</li>
+                <li>Claimed epochs are recorded to prevent double-claiming</li>
+            </ol>
+            <p><strong>Reward Timing Example:</strong></p>
+            <table>
+                <tr>
+                    <th>Epoch</th>
+                    <th>Total Rewards</th>
+                    <th>Your Stake</th>
+                    <th>Total Stake w/ Validator</th>
+                    <th>Commission</th>
+                    <th>Your Reward</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>10 ETH</td>
+                    <td>10 ETH</td>
+                    <td>100 ETH</td>
+                    <td>10%</td>
+                    <td>0.9 ETH</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>12 ETH</td>
+                    <td>10 ETH</td>
+                    <td>120 ETH</td>
+                    <td>10%</td>
+                    <td>0.9 ETH</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>8 ETH</td>
+                    <td>10 ETH</td>
+                    <td>100 ETH</td>
+                    <td>10%</td>
+                    <td>0.72 ETH</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>Unstaking Your ETH</h3>
+        <div class="section">
+            <p><strong>Two-Step Unstaking Process:</strong></p>
+            <div class="flow-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Request Unstake (Immediate)</h4>
+                    <p>Call <code>StakingManager.unstake(amount)</code></p>
+                    <p>Your StakeTokens are burned</p>
+                    <p>Withdrawal becomes available after 2 days</p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Complete Withdrawal (After 2 Days)</h4>
+                    <p>Call <code>StakingManager.withdraw()</code></p>
+                    <p>ETH is transferred to your account</p>
+                </div>
+            </div>
+            <div class="highlight">
+                <strong>⏱️ Cooldown Period:</strong> 2 days between unstaking request and withdrawal. This prevents flash loan attacks and gives validators time to prepare.
+            </div>
+        </div>
+
+        <h3>Voting in DAO Governance</h3>
+        <div class="section">
+            <p><strong>Voting Power:</strong></p>
+            <ul>
+                <li>Your voting power = Your StakeToken balance</li>
+                <li>10 StakeTokens = 10 votes</li>
+                <li>Voting power is measured at block of proposal creation</li>
+            </ul>
+            <p><strong>Proposal Types You Can Vote On:</strong></p>
+            <ul>
+                <li>Parameter changes (minimum stake, slashing rate, etc.)</li>
+                <li>Validator removal (vote to slash bad validators)</li>
+                <li>Emergency pause (stop staking temporarily)</li>
+                <li>Treasury decisions (fund projects, pay for infrastructure)</li>
+            </ul>
+            <p><strong>Voting Process:</strong></p>
+            <ol>
+                <li>Proposal is created with description and voting period (3 days)</li>
+                <li>You can call <code>GovernanceDAO.vote(proposalId, support)</code> anytime during voting period</li>
+                <li>support = 0 (against), 1 (abstain), 2 (for)</li>
+                <li>After voting period, if majority voted yes and quorum met, proposal executes</li>
+            </ol>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 6: DAO GOVERNANCE -->
+        <h2>6. DAO Governance</h2>
+
+        <h3>Governance Structure</h3>
+        <div class="section">
+            <p><strong>Decision-Making Model:</strong> Token-weighted voting</p>
+            <ul>
+                <li>1 StakeToken = 1 Vote</li>
+                <li>Quorum: 25% of total staked tokens must participate</li>
+                <li>Majority: 50% + 1 of votes cast</li>
+                <li>Voting Period: 3 days</li>
+            </ul>
+            <p><strong>Proposal Flow:</strong></p>
+            <div class="flow-diagram">
+Propose → Vote (3 days) → Check Results → Execute
+                │               │                │
+                └─ Description  └─ Track votes   └─ If passed & quorum met
+            </div>
+        </div>
+
+        <h3>Proposal Types</h3>
+
+        <h4>1. Parameter Update Proposals</h4>
+        <div class="section">
+            <p><strong>Purpose:</strong> Adjust system constants</p>
+            <p><strong>Examples:</strong></p>
+            <ul>
+                <li>Decrease minimum stake from 1 ETH to 0.5 ETH (make it more accessible)</li>
+                <li>Increase slashing rate from 5% to 10% (stronger enforcement)</li>
+                <li>Reduce cooldown from 2 days to 1 day (faster liquidity)</li>
+                <li>Adjust voting period from 3 days to 7 days (more time to decide)</li>
+            </ul>
+        </div>
+
+        <h4>2. Validator Removal Proposals</h4>
+        <div class="section">
+            <p><strong>Purpose:</strong> Remove poorly performing or malicious validators</p>
+            <p><strong>Triggers:</strong></p>
+            <ul>
+                <li>Reputation score drops below 50 (below 75% uptime)</li>
+                <li>Multiple slashing incidents</li>
+                <li>Validator unresponsive for extended period</li>
+            </ul>
+            <p><strong>Effect:</strong></p>
+            <ul>
+                <li>Validator is marked inactive</li>
+                <li>No new delegations accepted</li>
+                <li>Delegators can immediately unstake</li>
+                <li>Validator can initiate exit process</li>
+            </ul>
+        </div>
+
+        <h4>3. Emergency Pause Proposals</h4>
+        <div class="section">
+            <p><strong>Purpose:</strong> Temporarily halt staking during emergencies</p>
+            <p><strong>Reasons:</strong></p>
+            <ul>
+                <li>Security vulnerability discovered</li>
+                <li>Network consensus issue</li>
+                <li>Smart contract bug found</li>
+                <li>Unusual market conditions</li>
+            </ul>
+            <p><strong>Effect:</strong></p>
+            <ul>
+                <li><code>StakingManager.pause()</code> is called</li>
+                <li>New stakes rejected</li>
+                <li>Existing stakes can still be unstaked</li>
+                <li>Rewards can still be claimed</li>
+                <li>Separate proposal to unpause later</li>
+            </ul>
+        </div>
+
+        <h3>Governance Attack Prevention</h3>
+        <table>
+            <tr>
+                <th>Attack</th>
+                <th>Prevention Mechanism</th>
+            </tr>
+            <tr>
+                <td>Flash Loan Attack (Vote with borrowed tokens)</td>
+                <td>Voting power measured at block of proposal creation, not voting block</td>
+            </tr>
+            <tr>
+                <td>Governance Takeover (51% attack)</td>
+                <td>Voting power cost = staking opportunity cost. Attacker loses rewards.</td>
+            </tr>
+            <tr>
+                <td>Voter Apathy (Low participation)</td>
+                <td>Quorum requirement: 25% of tokens must vote</td>
+            </tr>
+            <tr>
+                <td>Griefing (Spam proposals)</td>
+                <td>Proposal bond required (owner-controlled, prevents abuse)</td>
+            </tr>
+            <tr>
+                <td>Front-running (Change vote last minute)</td>
+                <td>No protection, but on-chain voting is transparent (good trade-off)</td>
+            </tr>
+        </table>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 7: SECURITY & SAFETY MECHANISMS -->
+        <h2>7. Security & Safety Mechanisms</h2>
+
+        <h3>Access Control</h3>
+        <div class="section">
+            <table>
+                <tr>
+                    <th>Function</th>
+                    <th>Access Control</th>
+                    <th>Reasoning</th>
+                </tr>
+                <tr>
+                    <td>pause()/unpause()</td>
+                    <td>onlyOwner</td>
+                    <td>Emergency control requires centralized authority</td>
+                </tr>
+                <tr>
+                    <td>setSlashingOracle()</td>
+                    <td>onlyOwner</td>
+                    <td>Oracle is trusted external entity</td>
+                </tr>
+                <tr>
+                    <td>advanceEpoch()</td>
+                    <td>onlyOwner</td>
+                    <td>Only owner can inject rewards</td>
+                </tr>
+                <tr>
+                    <td>stake()</td>
+                    <td>Anyone (whenNotPaused)</td>
+                    <td>Open participation with pause option</td>
+                </tr>
+                <tr>
+                    <td>claim()</td>
+                    <td>Anyone (whenNotPaused)</td>
+                    <td>Open participation with pause option</td>
+                </tr>
+                <tr>
+                    <td>vote()</td>
+                    <td>Anyone</td>
+                    <td>Pure decentralized voting</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3>Reentrancy Protection</h3>
+        <div class="section">
+            <p><strong>Contracts Using ReentrancyGuard:</strong></p>
+            <ul>
+                <li>StakingManager (stake, unstake, withdraw, slash)</li>
+                <li>SlashingAppeal (submitAppeal, approveAppeal)</li>
+            </ul>
+            <p><strong>Why Important:</strong></p>
+            <p>Protects against attacks where malicious contract calls back into the system before first call completes, potentially draining funds.</p>
+        </div>
+
+        <h3>Pause Mechanism</h3>
+        <div class="section">
+            <p><strong>Pausable Components:</strong></p>
+            <ul>
+                <li>StakingManager (stake, unstake, withdraw)</li>
+                <li>RewardDistributor (advanceEpoch, claim)</li>
+            </ul>
+            <p><strong>When to Pause:</strong></p>
+            <ul>
+                <li>Security vulnerability discovered</li>
+                <li>Unexpected behavior or exploits detected</li>
+                <li>Network-level issues</li>
+                <li>Required maintenance</li>
+            </ul>
+            <p><strong>Paused State Allows:</strong></p>
+            <ul>
+                <li>Reading all data (queries work)</li>
+                <li>Viewing validator info</li>
+                <li>Checking balances</li>
+                <li>Voting on governance proposals</li>
+            </ul>
+        </div>
+
+        <h3>Slashing & Reputation</h3>
+        <div class="section">
+            <p><strong>Slashing Conditions:</strong></p>
+            <div class="danger">
+                <strong>🔴 Slashing Triggers:</strong>
+                <ul>
+                    <li>Double-signing (signing two blocks at same height)</li>
+                    <li>Surround voting (equivocation)</li>
+                    <li>Missing 25%+ of attestations in period (low reputation)</li>
+                </ul>
+            </div>
+            <p><strong>Slashing Amount:</strong> 5% of validator's total staked ETH</p>
+            <p><strong>Reputation Score System:</strong></p>
+            <ul>
+                <li>Range: 0-100 points</li>
+                <li>Based on uptime: (Uptime % - 50) × 2</li>
+                <li>95% uptime = 90 points (excellent)</li>
+                <li>75% uptime = 50 points (minimum acceptable)</li>
+                <li>Below 50 points = Marked for removal</li>
+            </ul>
+            <p><strong>Appeal Process:</strong></p>
+            <ul>
+                <li>Validators can post 1 ETH bond to appeal slashing</li>
+                <li>Appeal court reviews case</li>
+                <li>Approval returns bond + refunds slashed amount (partial or full)</li>
+                <li>Rejection results in lost bond (goes to treasury)</li>
+            </ul>
+        </div>
+
+        <h3>Safe Value Transfer Pattern</h3>
+        <div class="section">
+            <p><strong>FIXED ISSUE:</strong> All ETH transfers now use the safe call pattern instead of .transfer():</p>
+            <div class="code-block">
+<span class="string">// ✓ Safe pattern (used in fixed code)</span>
+<span class="keyword">(bool success, ) = payable(recipient).call{value: amount}("");</span>
+<span class="keyword">require</span>(success, <span class="string">"transfer failed"</span>);
+
+<span class="string">// ✗ Unsafe pattern (old code)</span>
+<span class="keyword">payable</span>(recipient).transfer(amount);
+            </div>
+            <p><strong>Why Safe Pattern Matters:</strong></p>
+            <ul>
+                <li>.transfer() forwards only 2300 gas - fails with smart contract wallets</li>
+                <li>.call{value:}("") forwards all gas - works with any wallet</li>
+                <li>Makes system compatible with EIP-1153 (ERC-4337 account abstraction)</li>
+            </ul>
+        </div>
+
+        <h3>Commission Update Delay</h3>
+        <div class="section">
+            <p><strong>Time Delay:</strong> 3 days between request and execution</p>
+            <p><strong>Why Important:</strong></p>
+            <ul>
+                <li>Gives delegators time to notice change</li>
+                <li>Allows delegators to unstake if they disagree</li>
+                <li>Prevents sudden, unfair commission increases</li>
+                <li>Protects delegators' economic interests</li>
+            </ul>
+            <p><strong>Example Scenario:</strong></p>
+            <ul>
+                <li>Validator running at 5% commission with 100 delegators</li>
+                <li>Requests increase to 50% commission</li>
+                <li>Next 3 days: Delegators see the notice</li>
+                <li>Many delegators choose to unstake</li>
+                <li>After 3 days: New commission applies only to remaining delegators</li>
+                <li>Result: Validator must accept lower delegation to get higher commission</li>
+            </ul>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 8: DEPLOYMENT & CONFIGURATION -->
+        <h2>8. Deployment & Configuration</h2>
+
+        <h3>Deployment Order (Critical!)</h3>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 1: StakeToken</h4>
+                    <p><code>new StakeToken()</code></p>
+                    <p>No dependencies. Deploy first.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 2: ValidatorRegistry</h4>
+                    <p><code>new ValidatorRegistry()</code></p>
+                    <p>No dependencies. Deploy second.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 3: StakingManager</h4>
+                    <p><code>new StakingManager(stakeTokenAddr, registryAddr, oracleAddr, treasuryAddr)</code></p>
+                    <p>Depends on StakeToken and ValidatorRegistry</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 4: RewardDistributor</h4>
+                    <p><code>new RewardDistributor(stakingManagerAddr)</code></p>
+                    <p>Depends on StakingManager</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 5: GovernanceDAO</h4>
+                    <p><code>new GovernanceDAO(stakeTokenAddr)</code></p>
+                    <p>Depends on StakeToken for voting power</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 6: ValidatorPerformance</h4>
+                    <p><code>new ValidatorPerformance(registryAddr, stakingManagerAddr, oracleAddr)</code></p>
+                    <p>Depends on ValidatorRegistry and StakingManager</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 7: SlashingAppeal</h4>
+                    <p><code>new SlashingAppeal(stakingManagerAddr, registryAddr, courtAddr)</code></p>
+                    <p>Depends on StakingManager and ValidatorRegistry</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 8: CommissionSplitter</h4>
+                    <p><code>new CommissionSplitter(rewardDistributorAddr)</code></p>
+                    <p>Depends on RewardDistributor</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="step-content">
+                    <h4>Step 9: ValidatorUpgrade</h4>
+                    <p><code>new ValidatorUpgrade(registryAddr)</code></p>
+                    <p>Depends on ValidatorRegistry</p>
+                </div>
+            </div>
+        </div>
+
+        <h3>Post-Deployment Configuration</h3>
+        <div class="section">
+            <p><strong>Critical Setup Steps:</strong></p>
+            <ol>
+                <li><strong>Set Slashing Oracle in StakingManager</strong>
+                    <div class="code-block">
+stakingManager.setSlashingOracle(oracleAddress);
+                    </div>
+                </li>
+                <li><strong>Set Treasury Address in StakingManager</strong>
+                    <div class="code-block">
+stakingManager.setTreasury(treasuryAddress);
+                    </div>
+                </li>
+                <li><strong>Set Performance Oracle in ValidatorPerformance</strong>
+                    <div class="code-block">
+validatorPerformance.setPerformanceOracle(oracleAddress);
+                    </div>
+                </li>
+                <li><strong>Set Appeal Court in SlashingAppeal</strong>
+                    <div class="code-block">
+slashingAppeal.setAppealCourt(courtAddress);
+                    </div>
+                </li>
+                <li><strong>Configure Governance Parameters in GovernanceDAO</strong>
+                    <div class="code-block">
+governanceDAO.setVotingPeriod(3 days);
+governanceDAO.setQuorumPercentage(25); <span class="string">// 25%</span>
+                    </div>
+                </li>
+            </ol>
+            <div class="highlight">
+                <strong>⚠️ Important:</strong> All oracles (slashing, performance, appeal court) must be properly configured before system goes live. Verify addresses are correct!
+            </div>
+        </div>
+
+        <h3>Configuration Parameters</h3>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Default Value</th>
+                <th>Adjustable By</th>
+                <th>Impact</th>
+            </tr>
+            <tr>
+                <td>MIN_STAKE</td>
+                <td>1 ETH</td>
+                <td>Governance DAO</td>
+                <td>Minimum amount to stake. Higher = more capital required</td>
+            </tr>
+            <tr>
+                <td>COOLDOWN</td>
+                <td>2 days</td>
+                <td>Governance DAO</td>
+                <td>Wait time before ETH withdrawal. Higher = more security</td>
+            </tr>
+            <tr>
+                <td>SLASH_BPS</td>
+                <td>500 (5%)</td>
+                <td>Governance DAO</td>
+                <td>Penalty for misbehavior. Higher = stricter enforcement</td>
+            </tr>
+            <tr>
+                <td>epochDuration</td>
+                <td>1 day</td>
+                <td>Owner</td>
+                <td>How often rewards are distributed</td>
+            </tr>
+            <tr>
+                <td>commissionUpdateDelay</td>
+                <td>3 days</td>
+                <td>Owner</td>
+                <td>Time before commission changes take effect</td>
+            </tr>
+            <tr>
+                <td>appealBond</td>
+                <td>1 ETH</td>
+                <td>Owner</td>
+                <td>Upfront cost to appeal slashing decision</td>
+            </tr>
+        </table>
+
+        <div class="page-break"></div>
+
+        <!-- SECTION 9: TROUBLESHOOTING GUIDE -->
+        <h2>9. Troubleshooting Guide</h2>
+
+        <h3>Common Issues & Solutions</h3>
+
+        <h4>Issue: "validator not active"</h4>
+        <div class="section">
+            <p><strong>Cause:</strong> Trying to stake with a validator that isn't registered or has exited</p>
+            <p><strong>Solution:</strong></p>
+            <ol>
+                <li>Check validator is registered: <code>registry.isActive(validatorAddr)</code></li>
+                <li>Verify validator hasn't initiated exit</li>
+                <li>Try with different validator address</li>
+            </ol>
+        </div>
+
+        <h4>Issue: "below minimum"</h4>
+        <div class="section">
+            <p><strong>Cause:</strong> Staking amount is less than MIN_STAKE (1 ETH on mainnet)</p>
+            <p><strong>Solution:</strong> Increase stake amount to at least 1 ETH</p>
+        </div>
+
+        <h4>Issue: "cooldown active"</h4>
+        <div class="section">
+            <p><strong>Cause:</strong> Trying to withdraw before 2-day cooldown expires</p>
+            <p><strong>Solution:</strong> Wait 2 days after calling unstake(), then call withdraw()</p>
+            <p><strong>Check Status:</strong> <code>unstakeTime[userAddr]</code> should be &lt; current timestamp</p>
+        </div>
+
+        <h4>Issue: "nothing to claim"</h4>
+        <div class="section">
+            <p><strong>Causes:</strong></p>
+            <ul>
+                <li>No epochs have advanced since last claim</li>
+                <li>Validator had no stake in recent epochs</li>
+                <li>Already claimed rewards for all epochs</li>
+            </ul>
+            <p><strong>Solution:</strong> Wait for next epoch advancement or check validator selection</p>
+        </div>
+
+        <h4>Issue: "not oracle" or "transfer failed"</h4>
+        <div class="section">
+            <p><strong>Cause:</strong> Slashing oracle not properly set or transfer recipient is invalid</p>
+            <p><strong>Solution:</strong></p>
+            <ol>
+                <li>Verify oracle address is set: <code>stakingManager.slashingOracle()</code></li>
+                <li>Verify caller is the oracle address</li>
+                <li>Check treasury address is valid</li>
+            </ol>
+        </div>
+
+        <h3>Performance Optimization</h3>
+        <div class="section">
+            <p><strong>Gas Optimization Tips:</strong></p>
+            <ul>
+                <li><strong>Batch Claims:</strong> If running many validators, batch reward claims in a single transaction</li>
+                <li><strong>Limit Epoch Loop:</strong> Claim frequently to avoid huge loops in RewardDistributor.claim()</li>
+                <li><strong>Off-chain Indexing:</strong> Use Subgraph/Thegraph to index events instead of querying contract state</li>
+            </ul>
+        </div>
+
+        <h3>Emergency Response Procedures</h3>
+        <div class="section">
+            <p><strong>If Security Issue Detected:</strong></p>
+            <ol>
+                <li><strong>Pause Staking:</strong> Owner calls <code>stakingManager.pause()</code> and <code>rewardDistributor.pause()</code></li>
+                <li><strong>Announce:</strong> Notify all users of pause reason</li>
+                <li><strong>Investigate:</strong> Determine root cause and fix</li>
+                <li><strong>Deploy Fix:</strong> Deploy patched contract</li>
+                <li><strong>Proposal:</strong> Create governance proposal to unpause</li>
+                <li><strong>Unpause:</strong> Execute unpause after proposal passes</li>
+            </ol>
+            <div class="danger">
+                <strong>🔴 During Pause:</strong>
+                <ul>
+                    <li>New stakes are BLOCKED</li>
+                    <li>New unstakes are BLOCKED</li>
+                    <li>Withdrawals are BLOCKED</li>
+                    <li>Reward claims are BLOCKED</li>
+                    <li>Voting IS ALLOWED</li>
+                    <li>Reading data IS ALLOWED</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- CONCLUSION -->
+        <h2>Conclusion</h2>
+        <div class="section">
+            <p>The Validator DAO system provides a complete, secure framework for Ethereum staking with:</p>
+            <ul>
+                <li>✓ Decentralized validator registration and management</li>
+                <li>✓ Fair reward distribution based on stake</li>
+                <li>✓ Governance through token-weighted voting</li>
+                <li>✓ Slashing protection with appeal mechanism</li>
+                <li>✓ Commission-based revenue sharing</li>
+                <li>✓ Safety mechanisms (reentrancy guards, pausing, time delays)</li>
+                <li>✓ Secure value transfers (no .transfer() vulnerabilities)</li>
+            </ul>
+            <p><strong>Key Takeaways:</strong></p>
+            <ul>
+                <li>Deploy contracts in the exact order specified (dependencies matter!)</li>
+                <li>Configure all oracles before going live</li>
+                <li>Test extensively on testnet before mainnet deployment</li>
+                <li>Monitor validator performance and governance proposals</li>
+                <li>Keep emergency pause procedure documented and ready</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>EVM Validator DAO System - Complete Technical Documentation</p>
+            <p>Generated for production deployment</p>
+        </footer>
+    </div>
+</body>
+</html>
